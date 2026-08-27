@@ -1,0 +1,442 @@
+.applications-page {
+    min-height: 100vh;
+    background:
+        radial-gradient(
+            circle at 80% 10%,
+            rgba(95, 70, 255, 0.14),
+            transparent 35%
+        ),
+        #020617;
+
+    color: #f8fafc;
+
+    padding: 120px 24px 80px;
+}
+
+.applications-container {
+    max-width: 1100px;
+    margin: auto;
+}
+
+
+/* Header */
+
+.applications-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 30px;
+
+    margin-bottom: 45px;
+}
+
+.applications-label {
+    color: #8b7cff;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.applications-header h1 {
+    font-size: 52px;
+    margin: 12px 0;
+    line-height: 1.1;
+}
+
+.applications-header p {
+    color: #94a3b8;
+    font-size: 17px;
+    margin: 0;
+}
+
+.applications-count {
+    min-width: 130px;
+
+    padding: 20px;
+
+    border: 1px solid #26334d;
+    border-radius: 18px;
+
+    background: rgba(15, 23, 42, 0.75);
+
+    text-align: center;
+}
+
+.applications-count strong {
+    display: block;
+    font-size: 32px;
+    color: #a78bfa;
+}
+
+.applications-count span {
+    color: #94a3b8;
+    font-size: 13px;
+}
+
+
+/* Error */
+
+.applications-error {
+    padding: 16px 20px;
+
+    border: 1px solid #7f1d1d;
+    border-radius: 12px;
+
+    background: rgba(127, 29, 29, 0.2);
+
+    color: #fca5a5;
+
+    margin-bottom: 25px;
+}
+
+
+/* Empty */
+
+.applications-empty {
+    padding: 80px 30px;
+
+    text-align: center;
+
+    border: 1px solid #1e293b;
+    border-radius: 24px;
+
+    background: rgba(15, 23, 42, 0.7);
+}
+
+.empty-icon {
+    font-size: 55px;
+    margin-bottom: 15px;
+}
+
+.applications-empty h2 {
+    font-size: 28px;
+    margin-bottom: 10px;
+}
+
+.applications-empty p {
+    color: #94a3b8;
+    margin-bottom: 25px;
+}
+
+.applications-empty button {
+    border: none;
+    border-radius: 10px;
+
+    padding: 13px 24px;
+
+    background: linear-gradient(
+        135deg,
+        #6366f1,
+        #8b5cf6
+    );
+
+    color: white;
+
+    font-weight: 700;
+
+    cursor: pointer;
+}
+
+
+/* Card */
+
+.applications-list {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.application-card {
+    border: 1px solid #26334d;
+    border-radius: 22px;
+
+    padding: 28px;
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(15, 23, 42, 0.95),
+            rgba(8, 15, 30, 0.95)
+        );
+
+    transition: 0.25s ease;
+}
+
+.application-card:hover {
+    border-color: #6366f1;
+
+    transform: translateY(-3px);
+
+    box-shadow:
+        0 20px 60px
+        rgba(79, 70, 229, 0.14);
+}
+
+
+/* Top */
+
+.application-top {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.application-company-logo {
+    width: 58px;
+    height: 58px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 16px;
+
+    background: linear-gradient(
+        135deg,
+        #6366f1,
+        #8b5cf6
+    );
+
+    color: white;
+
+    font-size: 24px;
+    font-weight: 800;
+}
+
+.application-title {
+    flex: 1;
+}
+
+.application-title h2 {
+    margin: 0 0 6px;
+
+    font-size: 23px;
+}
+
+.application-title p {
+    margin: 0;
+
+    color: #8b7cff;
+}
+
+
+/* Status */
+
+.application-status {
+    padding: 8px 14px;
+
+    border-radius: 30px;
+
+    font-size: 12px;
+
+    font-weight: 700;
+
+    text-transform: capitalize;
+}
+
+.application-status.applied {
+    background: rgba(59, 130, 246, 0.15);
+    color: #60a5fa;
+}
+
+.application-status.shortlisted {
+    background: rgba(168, 85, 247, 0.15);
+    color: #c084fc;
+}
+
+.application-status.interview {
+    background: rgba(234, 179, 8, 0.15);
+    color: #facc15;
+}
+
+.application-status.rejected {
+    background: rgba(239, 68, 68, 0.15);
+    color: #f87171;
+}
+
+.application-status.hired {
+    background: rgba(34, 197, 94, 0.15);
+    color: #4ade80;
+}
+
+
+/* Details */
+
+.application-details {
+    display: grid;
+
+    grid-template-columns:
+        repeat(4, 1fr);
+
+    gap: 15px;
+
+    margin-top: 28px;
+
+    padding-top: 25px;
+
+    border-top: 1px solid #1e293b;
+}
+
+.application-details div {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.application-details span {
+    color: #64748b;
+
+    font-size: 12px;
+}
+
+.application-details strong {
+    color: #e2e8f0;
+
+    font-size: 14px;
+}
+
+
+/* Bottom */
+
+.application-bottom {
+    display: flex;
+    justify-content: flex-end;
+
+    margin-top: 25px;
+
+    padding-top: 20px;
+
+    border-top: 1px solid #1e293b;
+}
+
+.application-actions {
+    display: flex;
+    gap: 12px;
+}
+
+.resume-button,
+.job-button {
+    padding: 11px 17px;
+
+    border-radius: 10px;
+
+    font-size: 13px;
+
+    font-weight: 700;
+
+    cursor: pointer;
+
+    text-decoration: none;
+
+    transition: 0.2s;
+}
+
+.resume-button {
+    border: 1px solid #334155;
+
+    color: #c4b5fd;
+
+    background: #111827;
+}
+
+.resume-button:hover {
+    border-color: #6366f1;
+}
+
+.job-button {
+    border: none;
+
+    color: white;
+
+    background: linear-gradient(
+        135deg,
+        #6366f1,
+        #8b5cf6
+    );
+}
+
+.job-button:hover {
+    transform: translateY(-1px);
+}
+
+
+/* Loading */
+
+.applications-loading {
+    min-height: 500px;
+
+    display: flex;
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: center;
+
+    color: #94a3b8;
+}
+
+.applications-spinner {
+    width: 40px;
+    height: 40px;
+
+    border: 4px solid #1e293b;
+    border-top-color: #8b5cf6;
+
+    border-radius: 50%;
+
+    animation: applicationSpin 0.8s linear infinite;
+
+    margin-bottom: 15px;
+}
+
+@keyframes applicationSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+
+/* Mobile */
+
+@media (max-width: 768px) {
+
+    .applications-page {
+        padding: 100px 16px 50px;
+    }
+
+    .applications-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .applications-header h1 {
+        font-size: 38px;
+    }
+
+    .applications-count {
+        width: 100%;
+    }
+
+    .application-top {
+        align-items: flex-start;
+    }
+
+    .application-status {
+        margin-left: auto;
+    }
+
+    .application-details {
+        grid-template-columns:
+            repeat(2, 1fr);
+    }
+
+    .application-actions {
+        width: 100%;
+        flex-direction: column;
+    }
+
+    .resume-button,
+    .job-button {
+        text-align: center;
+        width: 100%;
+    }
+}
