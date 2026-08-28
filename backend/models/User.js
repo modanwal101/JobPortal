@@ -36,6 +36,16 @@ const userSchema = new mongoose.Schema(
         },
 
         profile: {
+            headline: {
+                type: String,
+                default: ""
+            },
+
+            location: {
+                type: String,
+                default: ""
+            },
+
             bio: {
                 type: String,
                 default: ""
@@ -44,6 +54,16 @@ const userSchema = new mongoose.Schema(
             skills: {
                 type: [String],
                 default: []
+            },
+
+            education: {
+                type: String,
+                default: ""
+            },
+
+            experience: {
+                type: String,
+                default: ""
             },
 
             resume: {

@@ -375,3 +375,135 @@
         font-size: 21px;
     }
 }
+
+/* ==========================================
+   USER PROFILE
+========================================== */
+
+.navbar-user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.navbar-profile {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    padding: 5px 10px 5px 5px;
+
+    border: 1px solid rgba(129, 140, 248, 0.2);
+    border-radius: 30px;
+
+    background: rgba(99, 102, 241, 0.08);
+
+    color: #e2e8f0;
+
+    cursor: pointer;
+}
+
+.navbar-avatar {
+    width: 32px;
+    height: 32px;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 50%;
+
+    background: linear-gradient(
+        135deg,
+        #6366f1,
+        #8b5cf6
+    );
+
+    color: white;
+
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.navbar-username {
+    max-width: 100px;
+
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.navbar-profile:hover {
+    border-color: rgba(129, 140, 248, 0.5);
+}
+
+
+/* LOGOUT */
+
+.navbar-logout {
+    padding: 9px 13px;
+
+    border: 1px solid rgba(239, 68, 68, 0.2);
+    border-radius: 9px;
+
+    background: rgba(239, 68, 68, 0.06);
+
+    color: #fca5a5;
+
+    font-size: 11px;
+    font-weight: 700;
+
+    cursor: pointer;
+
+    transition: 0.2s ease;
+}
+
+.navbar-logout:hover {
+    background: rgba(239, 68, 68, 0.12);
+    border-color: rgba(239, 68, 68, 0.4);
+}
+
+
+/* MOBILE */
+
+@media (max-width: 900px) {
+
+    .navbar {
+        padding: 14px 18px;
+    }
+
+    .navbar-search {
+        display: none;
+    }
+
+    .navbar-links {
+        gap: 8px;
+    }
+
+    .navbar-username {
+        display: none;
+    }
+
+    .navbar-user {
+        gap: 6px;
+    }
+
+    .navbar-link {
+        font-size: 11px;
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .navbar-link {
+        display: none;
+    }
+
+    .navbar-button {
+        padding: 9px 12px;
+    }
+
+}

@@ -51,6 +51,12 @@ function Login() {
                     );
                 }
 
+                // IMPORTANT:
+                // Tell Navbar that user has logged in
+                window.dispatchEvent(
+                    new Event("userLogin")
+                );
+
                 // Go to jobs page
                 navigate("/jobs");
             }
@@ -87,14 +93,12 @@ function Login() {
                     Login to continue your job search
                 </p>
 
-
                 {/* Error */}
                 {error && (
                     <div className="login-error">
                         {error}
                     </div>
                 )}
-
 
                 <form onSubmit={handleSubmit}>
 
@@ -115,7 +119,6 @@ function Login() {
                         />
 
                     </div>
-
 
                     {/* Password */}
                     <div className="form-group">
@@ -143,7 +146,6 @@ function Login() {
 
                     </div>
 
-
                     {/* Login */}
                     <button
                         type="submit"
@@ -157,7 +159,6 @@ function Login() {
                     </button>
 
                 </form>
-
 
                 <p className="register-text">
                     Don't have an account?

@@ -6,6 +6,8 @@ import JobDetails from "./pages/JobDetails";
 import Login from "./pages/Login";
 import ApplyJob from "./pages/ApplyJob";
 import Applications from "./pages/Applications";
+import Register from "./pages/Register";
+import Profile from "./pages/Profile";
 
 import Navbar from "./components/Navbar";
 
@@ -15,39 +17,26 @@ function App() {
 
             <Navbar />
 
-            <Routes>
+          <Routes>
 
-                <Route
-                    path="/"
-                    element={<Home />}
-                />
+    <Route path="/" element={<Home />} />
 
-                <Route
-                    path="/jobs"
-                    element={<Jobs />}
-                />
+    <Route path="/jobs" element={<Jobs />} />
 
-                <Route
-                    path="/jobs/:id"
-                    element={<JobDetails />}
-                />
+    <Route path="/jobs/:id" element={<JobDetails />} />
 
-                <Route
-                    path="/jobs/:id/apply"
-                    element={<ApplyJob />}
-                />
+    <Route path="/login" element={<Login />} />
 
-                <Route
-                    path="/login"
-                    element={<Login />}
-                />
+    <Route path="/register" element={<Register />} />
 
-                <Route
-                    path="/applications"
-                    element={<Applications />}
-                />
+    <Route path="/profile" element={<Profile />} />
 
-            </Routes>
+    <Route
+        path="/applications"
+        element={<Applications />}
+    />
+
+</Routes>
 
         </BrowserRouter>
     );

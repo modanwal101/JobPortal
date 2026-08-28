@@ -7,17 +7,26 @@ function JobDetails() {
     const { id } = useParams();
     const navigate = useNavigate();
 
+    // ==========================================
+    // STATES
+    // ==========================================
+
     const [job, setJob] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
 
-    useEffect(() => {
-        fetchJob();
-    }, [id]);
+    // AI STATES
+    const [aiLoading, setAiLoading] = useState(false);
+    const [aiMatch, setAiMatch] = useState(null);
+    const [aiError, setAiError] = useState("");
 
     // ==========================================
     // FETCH JOB
     // ==========================================
+
+    useEffect(() => {
+        fetchJob();
+    }, [id]);
 
     const fetchJob = async () => {
         try {
@@ -49,6 +58,63 @@ function JobDetails() {
         }
     };
 
+    // ==========================================
+    // AI JOB MATCH
+    // ==========================================
+
+    const getAIMatchScore = async () => {
+        try {
+            const token = localStorage.getItem("token");
+
+            if (!token) {
+                navigate("/login");
+                return;
+            }
+
+            setAiLoading(true);
+            setAiError("");
+            setAiMatch(null);
+
+            const response = await axios.get(
+                `http://localhost:5000/api/ai/job-match/${id}`,
+                {
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    }
+                }
+            );
+
+            console.log("AI Match Response:", response.data);
+
+            if (response.data.success) {
+                setAiMatch(response.data.match);
+            } else {
+                setAiError(
+                    response.data.message ||
+                    "Unable to calculate AI match."
+                );
+            }
+
+        } catch (err) {
+            console.error("AI Match Error:", err);
+
+            if (err.response?.status === 401) {
+                setAiError("Please login again.");
+            } else if (err.response?.status === 403) {
+                setAiError(
+                    "AI Job Match is available for candidates only."
+                );
+            } else {
+                setAiError(
+                    err.response?.data?.message ||
+                    "AI matching failed."
+                );
+            }
+
+        } finally {
+            setAiLoading(false);
+        }
+    };
 
     // ==========================================
     // COMPANY NAME
@@ -65,7 +131,6 @@ function JobDetails() {
 
         return "Company";
     };
-
 
     // ==========================================
     // SALARY
@@ -87,19 +152,18 @@ function JobDetails() {
         return `₹${min}L - ₹${max}L`;
     };
 
-
     // ==========================================
     // SKILLS
     // ==========================================
 
     const getSkills = () => {
 
-        // Case 1: skills already array
+        // Skills already array
         if (Array.isArray(job?.skills)) {
             return job.skills;
         }
 
-        // Case 2: skills is string
+        // Skills stored as string
         if (typeof job?.skills === "string") {
 
             const skills = job.skills
@@ -112,7 +176,6 @@ function JobDetails() {
 
         return [];
     };
-
 
     // ==========================================
     // LOADING
@@ -135,7 +198,6 @@ function JobDetails() {
             </div>
         );
     }
-
 
     // ==========================================
     // ERROR
@@ -172,10 +234,8 @@ function JobDetails() {
         );
     }
 
-
     const companyName = getCompanyName();
     const skills = getSkills();
-
 
     // ==========================================
     // PAGE
@@ -187,7 +247,6 @@ function JobDetails() {
 
             <div className="job-details-container">
 
-
                 {/* ==================================
                     BACK BUTTON
                 ================================== */}
@@ -198,7 +257,6 @@ function JobDetails() {
                 >
                     ← Back to Jobs
                 </button>
-
 
                 {/* ==================================
                     JOB HERO
@@ -212,18 +270,15 @@ function JobDetails() {
                             .toUpperCase()}
                     </div>
 
-
                     <div className="details-hero-content">
 
                         <span className="details-status">
                             {job.status || "Active"}
                         </span>
 
-
                         <h1>
                             {job.title}
                         </h1>
-
 
                         <p className="details-company">
                             {companyName}
@@ -233,20 +288,17 @@ function JobDetails() {
 
                 </div>
 
-
                 {/* ==================================
                     MAIN LAYOUT
                 ================================== */}
 
                 <div className="job-details-layout">
 
-
                     {/* ==================================
                         LEFT SIDE
                     ================================== */}
 
                     <main className="job-details-main">
-
 
                         {/* ABOUT JOB */}
 
@@ -264,14 +316,12 @@ function JobDetails() {
 
                             </div>
 
-
                             <p className="job-description-details">
                                 {job.description ||
                                     "No description available."}
                             </p>
 
                         </section>
-
 
                         {/* SKILLS */}
 
@@ -288,7 +338,6 @@ function JobDetails() {
                                 </h2>
 
                             </div>
-
 
                             {skills.length > 0 ? (
 
@@ -319,7 +368,6 @@ function JobDetails() {
 
                         </section>
 
-
                         {/* COMPANY */}
 
                         <section className="details-section">
@@ -336,11 +384,9 @@ function JobDetails() {
 
                             </div>
 
-
                             <h3 className="company-details-name">
                                 {companyName}
                             </h3>
-
 
                             {job.company?.website && (
 
@@ -359,21 +405,17 @@ function JobDetails() {
 
                     </main>
 
-
                     {/* ==================================
                         RIGHT SIDEBAR
                     ================================== */}
 
                     <aside className="job-details-sidebar">
 
-
                         <div className="details-card">
-
 
                             <h3>
                                 Job Overview
                             </h3>
-
 
                             {/* LOCATION */}
 
@@ -384,6 +426,7 @@ function JobDetails() {
                                 </div>
 
                                 <div>
+
                                     <span>
                                         Location
                                     </span>
@@ -392,10 +435,10 @@ function JobDetails() {
                                         {job.location ||
                                             "Noida"}
                                     </strong>
+
                                 </div>
 
                             </div>
-
 
                             {/* JOB TYPE */}
 
@@ -406,6 +449,7 @@ function JobDetails() {
                                 </div>
 
                                 <div>
+
                                     <span>
                                         Job Type
                                     </span>
@@ -414,10 +458,10 @@ function JobDetails() {
                                         {job.jobType ||
                                             "Full-time"}
                                     </strong>
+
                                 </div>
 
                             </div>
-
 
                             {/* EXPERIENCE */}
 
@@ -428,6 +472,7 @@ function JobDetails() {
                                 </div>
 
                                 <div>
+
                                     <span>
                                         Experience
                                     </span>
@@ -436,10 +481,10 @@ function JobDetails() {
                                         {job.experience ||
                                             "Fresher"}
                                     </strong>
+
                                 </div>
 
                             </div>
-
 
                             {/* SALARY */}
 
@@ -450,6 +495,7 @@ function JobDetails() {
                                 </div>
 
                                 <div>
+
                                     <span>
                                         Salary
                                     </span>
@@ -457,12 +503,168 @@ function JobDetails() {
                                     <strong className="salary-value">
                                         {formatSalary()}
                                     </strong>
+
                                 </div>
 
                             </div>
 
+                            {/* ==================================
+                                AI MATCH BUTTON
+                            ================================== */}
 
-                            {/* APPLY */}
+                            <button
+                                className="ai-match-button"
+                                onClick={getAIMatchScore}
+                                disabled={aiLoading}
+                            >
+                                {aiLoading
+                                    ? "🤖 Analyzing..."
+                                    : "🤖 Check AI Job Match"}
+                            </button>
+
+                            {/* AI ERROR */}
+
+                            {aiError && (
+                                <div className="ai-error">
+                                    ⚠️ {aiError}
+                                </div>
+                            )}
+
+                            {/* AI RESULT */}
+
+                            {aiMatch && (
+
+                                <div className="ai-match-card">
+
+                                    <div className="ai-match-header">
+
+                                        <span>
+                                            🤖
+                                        </span>
+
+                                        <div>
+
+                                            <h3>
+                                                AI Job Match
+                                            </h3>
+
+                                            <p>
+                                                Based on your profile and job requirements
+                                            </p>
+
+                                        </div>
+
+                                    </div>
+
+                                    {/* SCORE */}
+
+                                    <div className="ai-score">
+
+                                        <strong>
+                                            {aiMatch.matchScore}%
+                                        </strong>
+
+                                        <span>
+                                            Match Score
+                                        </span>
+
+                                    </div>
+
+                                    {/* MATCHED SKILLS */}
+
+                                    {aiMatch.matchedSkills?.length > 0 && (
+
+                                        <div className="ai-skill-section">
+
+                                            <h4>
+                                                ✅ Matched Skills
+                                            </h4>
+
+                                            <div className="ai-skills">
+
+                                                {aiMatch.matchedSkills.map(
+                                                    (skill, index) => (
+                                                        <span key={index}>
+                                                            {skill}
+                                                        </span>
+                                                    )
+                                                )}
+
+                                            </div>
+
+                                        </div>
+
+                                    )}
+
+                                    {/* MISSING SKILLS */}
+
+                                    {aiMatch.missingSkills?.length > 0 && (
+
+                                        <div className="ai-skill-section">
+
+                                            <h4>
+                                                📚 Skills to Improve
+                                            </h4>
+
+                                            <div className="ai-skills">
+
+                                                {aiMatch.missingSkills.map(
+                                                    (skill, index) => (
+                                                        <span key={index}>
+                                                            {skill}
+                                                        </span>
+                                                    )
+                                                )}
+
+                                            </div>
+
+                                        </div>
+
+                                    )}
+
+                                    {/* REASON */}
+
+                                    {aiMatch.reason && (
+
+                                        <div className="ai-reason">
+
+                                            <h4>
+                                                Why this score?
+                                            </h4>
+
+                                            <p>
+                                                {aiMatch.reason}
+                                            </p>
+
+                                        </div>
+
+                                    )}
+
+                                    {/* RECOMMENDATION */}
+
+                                    {aiMatch.recommendation && (
+
+                                        <div className="ai-recommendation">
+
+                                            <h4>
+                                                💡 Recommendation
+                                            </h4>
+
+                                            <p>
+                                                {aiMatch.recommendation}
+                                            </p>
+
+                                        </div>
+
+                                    )}
+
+                                </div>
+
+                            )}
+
+                            {/* ==================================
+                                APPLY
+                            ================================== */}
 
                             <button
                                 className="apply-button"
@@ -473,14 +675,14 @@ function JobDetails() {
                                 }
                             >
                                 Apply Now
+
                                 <span>
                                     →
                                 </span>
+
                             </button>
 
-
                         </div>
-
 
                         {/* QUICK INFO */}
 

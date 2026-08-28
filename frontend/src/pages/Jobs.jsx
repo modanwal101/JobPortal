@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useSearchParams, useNavigate } from "react-router-dom";
+import { useSearchParams, useNavigate, Link } from "react-router-dom";
 import axios from "axios";
 
 import "../styles/jobs.css";
@@ -9,7 +9,7 @@ function Jobs() {
     const [searchParams] = useSearchParams();
 
     // ========================================
-    // Search values
+    // SEARCH
     // ========================================
 
     const [keyword, setKeyword] = useState(
@@ -19,7 +19,7 @@ function Jobs() {
     const [location, setLocation] = useState("");
 
     // ========================================
-    // Jobs state
+    // JOBS
     // ========================================
 
     const [jobs, setJobs] = useState([]);
@@ -27,7 +27,15 @@ function Jobs() {
     const [error, setError] = useState("");
 
     // ========================================
-    // Fetch jobs
+    // AI RECOMMENDATIONS
+    // ========================================
+
+    const [recommendations, setRecommendations] = useState([]);
+    const [recommendationLoading, setRecommendationLoading] =
+        useState(false);
+
+    // ========================================
+    // FETCH JOBS
     // ========================================
 
     useEffect(() => {
@@ -49,12 +57,12 @@ function Jobs() {
                 setJobs(response.data.jobs || []);
             } else {
                 setJobs([]);
+
                 setError(
                     response.data.message ||
                     "Unable to load jobs."
                 );
             }
-
         } catch (err) {
             console.error("Fetch Jobs Error:", err);
 
@@ -62,18 +70,68 @@ function Jobs() {
                 err.response?.data?.message ||
                 "Unable to load jobs. Please try again."
             );
-
         } finally {
             setLoading(false);
         }
     };
 
     // ========================================
-    // Search filter
+    // AI RECOMMENDATIONS
+    // ========================================
+
+    useEffect(() => {
+        fetchRecommendations();
+    }, []);
+
+    const fetchRecommendations = async () => {
+        const token = localStorage.getItem("token");
+
+        if (!token) {
+            setRecommendations([]);
+            return;
+        }
+
+        try {
+            setRecommendationLoading(true);
+
+            const response = await axios.get(
+                "http://localhost:5000/api/ai/recommendations",
+                {
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    }
+                }
+            );
+
+            console.log(
+                "AI Recommendations:",
+                response.data
+            );
+
+            if (response.data.success) {
+                setRecommendations(
+                    response.data.recommendations || []
+                );
+            } else {
+                setRecommendations([]);
+            }
+        } catch (err) {
+            console.error(
+                "AI Recommendations Error:",
+                err
+            );
+
+            setRecommendations([]);
+        } finally {
+            setRecommendationLoading(false);
+        }
+    };
+
+    // ========================================
+    // SEARCH FILTER
     // ========================================
 
     const filteredJobs = jobs.filter((job) => {
-
         const searchText =
             keyword.toLowerCase().trim();
 
@@ -93,16 +151,21 @@ function Jobs() {
             typeof job.company === "object" &&
             job.company !== null
                 ? job.company.name?.toLowerCase() || ""
-                : "";
+                : typeof job.company === "string"
+                    ? job.company.toLowerCase()
+                    : "";
 
-        // Search in title, description and company
+        const jobSkills = Array.isArray(job.skills)
+            ? job.skills.join(" ").toLowerCase()
+            : "";
+
         const matchesKeyword =
             !searchText ||
             title.includes(searchText) ||
             description.includes(searchText) ||
-            companyName.includes(searchText);
+            companyName.includes(searchText) ||
+            jobSkills.includes(searchText);
 
-        // Search location
         const matchesLocation =
             !locationText ||
             jobLocation.includes(locationText);
@@ -114,14 +177,17 @@ function Jobs() {
     });
 
     // ========================================
-    // Search button
+    // SEARCH BUTTON
     // ========================================
 
     const handleSearch = (e) => {
         e.preventDefault();
 
-        // Filtering is already handled by state.
-        // This function is kept for the search button.
+        navigate(
+            keyword || location
+                ? `/jobs?search=${encodeURIComponent(keyword)}`
+                : "/jobs"
+        );
 
         window.scrollTo({
             top: 0,
@@ -130,7 +196,7 @@ function Jobs() {
     };
 
     // ========================================
-    // Clear filters
+    // CLEAR SEARCH
     // ========================================
 
     const handleClearSearch = () => {
@@ -141,11 +207,10 @@ function Jobs() {
     };
 
     // ========================================
-    // Company name
+    // COMPANY NAME
     // ========================================
 
     const getCompanyName = (company) => {
-
         if (
             typeof company === "object" &&
             company !== null
@@ -161,11 +226,10 @@ function Jobs() {
     };
 
     // ========================================
-    // Salary
+    // SALARY
     // ========================================
 
     const formatSalary = (min, max) => {
-
         if (!min && !max) {
             return "Salary not disclosed";
         }
@@ -182,33 +246,43 @@ function Jobs() {
     };
 
     // ========================================
-    // Loading
+    // MATCH SCORE
+    // ========================================
+
+    const getScoreClass = (score) => {
+        if (score >= 80) {
+            return "excellent";
+        }
+
+        if (score >= 60) {
+            return "good";
+        }
+
+        return "low";
+    };
+
+    // ========================================
+    // LOADING
     // ========================================
 
     if (loading) {
         return (
             <div className="jobs-page">
-
                 <div className="jobs-container">
-
                     <div className="jobs-loading">
-
                         <div className="jobs-spinner"></div>
 
                         <p>
                             Loading jobs...
                         </p>
-
                     </div>
-
                 </div>
-
             </div>
         );
     }
 
     // ========================================
-    // Page
+    // PAGE
     // ========================================
 
     return (
@@ -217,13 +291,12 @@ function Jobs() {
             <div className="jobs-container">
 
                 {/* =====================================
-                    Header
+                    HEADER
                 ====================================== */}
 
                 <div className="jobs-header">
 
                     <div>
-
                         <span className="jobs-label">
                             CAREER OPPORTUNITIES
                         </span>
@@ -241,11 +314,9 @@ function Jobs() {
                             companies hiring talented
                             developers.
                         </p>
-
                     </div>
 
                     <div className="jobs-count">
-
                         <strong>
                             {filteredJobs.length}
                         </strong>
@@ -253,14 +324,13 @@ function Jobs() {
                         <span>
                             Jobs Available
                         </span>
-
                     </div>
 
                 </div>
 
 
                 {/* =====================================
-                    Search
+                    SEARCH
                 ====================================== */}
 
                 <form
@@ -319,16 +389,13 @@ function Jobs() {
                         className="search-jobs-button"
                     >
                         Search Jobs
-                        <span>
-                            →
-                        </span>
+                        <span>→</span>
                     </button>
 
 
                     {/* Clear */}
 
                     {(keyword || location) && (
-
                         <button
                             type="button"
                             className="clear-search-button"
@@ -338,18 +405,16 @@ function Jobs() {
                         >
                             Clear
                         </button>
-
                     )}
 
                 </form>
 
 
                 {/* =====================================
-                    Error
+                    ERROR
                 ====================================== */}
 
                 {error && (
-
                     <div className="jobs-error">
 
                         <span>
@@ -365,12 +430,358 @@ function Jobs() {
                         </button>
 
                     </div>
+                )}
+
+
+                {/* ==========================================
+                    AI RECOMMENDATIONS
+                ========================================== */}
+
+                {localStorage.getItem("token") && (
+
+                    <section className="ai-recommendations">
+
+                        {/* AI HEADER */}
+
+                        <div className="ai-recommendations-header">
+
+                            <div>
+
+                                <span className="ai-badge">
+                                    🤖 AI POWERED
+                                </span>
+
+                                <h2>
+                                    Recommended Jobs For You
+                                </h2>
+
+                                <p>
+                                    AI matched jobs based on
+                                    your profile, skills and
+                                    experience.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+
+                        {/* AI LOADING */}
+
+                        {recommendationLoading && (
+
+                            <div className="ai-loading">
+
+                                <div className="ai-loader">
+                                    🤖
+                                </div>
+
+                                <h3>
+                                    AI is analyzing jobs...
+                                </h3>
+
+                                <p>
+                                    Finding the best
+                                    opportunities for you.
+                                </p>
+
+                            </div>
+
+                        )}
+
+
+                        {/* AI RECOMMENDATIONS */}
+
+                        {!recommendationLoading &&
+                            recommendations.length > 0 && (
+
+                                <div className="recommended-jobs">
+
+                                    {recommendations
+                                        .slice(0, 6)
+                                        .map((item, index) => {
+
+                                            const job =
+                                                item.job || {};
+
+                                            const score =
+                                                Number(
+                                                    item.matchScore
+                                                ) || 0;
+
+                                            const matchedSkills =
+                                                Array.isArray(
+                                                    item.matchedSkills
+                                                )
+                                                    ? item.matchedSkills
+                                                    : [];
+
+                                            const missingSkills =
+                                                Array.isArray(
+                                                    item.missingSkills
+                                                )
+                                                    ? item.missingSkills
+                                                    : [];
+
+                                            return (
+
+                                                <div
+                                                    className="recommended-card"
+                                                    key={
+                                                        job._id ||
+                                                        index
+                                                    }
+                                                >
+
+                                                    {/* CARD TOP */}
+
+                                                    <div className="recommended-card-top">
+
+                                                        <div className="recommended-title">
+
+                                                            <h3>
+                                                                {job.title ||
+                                                                    "Job Opportunity"}
+                                                            </h3>
+
+                                                            <p>
+                                                                {getCompanyName(
+                                                                    job.company
+                                                                )}
+                                                            </p>
+
+                                                        </div>
+
+
+                                                        {/* SCORE */}
+
+                                                        <div
+                                                            className={`match-score ${getScoreClass(
+                                                                score
+                                                            )}`}
+                                                        >
+
+                                                            <strong>
+                                                                {score}%
+                                                            </strong>
+
+                                                            <span>
+                                                                Match
+                                                            </span>
+
+                                                        </div>
+
+                                                    </div>
+
+
+                                                    {/* JOB INFO */}
+
+                                                    <div className="recommended-info">
+
+                                                        <span>
+                                                            📍{" "}
+                                                            {job.location ||
+                                                                "Location not specified"}
+                                                        </span>
+
+                                                        <span>
+                                                            💼{" "}
+                                                            {job.jobType ||
+                                                                "Full-time"}
+                                                        </span>
+
+                                                        <span>
+                                                            👨‍💻{" "}
+                                                            {job.experience ||
+                                                                "Fresher"}
+                                                        </span>
+
+                                                    </div>
+
+
+                                                    {/* MATCHED SKILLS */}
+
+                                                    {matchedSkills.length > 0 && (
+
+                                                        <div className="skill-section">
+
+                                                            <strong>
+                                                                ✅ Matched Skills
+                                                            </strong>
+
+                                                            <div className="skill-list">
+
+                                                                {matchedSkills
+                                                                    .slice(0, 5)
+                                                                    .map(
+                                                                        (
+                                                                            skill,
+                                                                            skillIndex
+                                                                        ) => (
+
+                                                                            <span
+                                                                                key={
+                                                                                    skillIndex
+                                                                                }
+                                                                                className="matched-skill"
+                                                                            >
+                                                                                {skill}
+                                                                            </span>
+
+                                                                        )
+                                                                    )}
+
+                                                            </div>
+
+                                                        </div>
+
+                                                    )}
+
+
+                                                    {/* MISSING SKILLS */}
+
+                                                    {missingSkills.length > 0 && (
+
+                                                        <div className="skill-section">
+
+                                                            <strong>
+                                                                📚 Skills to Improve
+                                                            </strong>
+
+                                                            <div className="skill-list">
+
+                                                                {missingSkills
+                                                                    .slice(0, 5)
+                                                                    .map(
+                                                                        (
+                                                                            skill,
+                                                                            skillIndex
+                                                                        ) => (
+
+                                                                            <span
+                                                                                key={
+                                                                                    skillIndex
+                                                                                }
+                                                                                className="missing-skill"
+                                                                            >
+                                                                                {skill}
+                                                                            </span>
+
+                                                                        )
+                                                                    )}
+
+                                                            </div>
+
+                                                        </div>
+
+                                                    )}
+
+
+                                                    {/* AI REASON */}
+
+                                                    {item.reason && (
+
+                                                        <div className="ai-reason">
+
+                                                            <strong>
+                                                                💡 Why this match?
+                                                            </strong>
+
+                                                            <p>
+                                                                {
+                                                                    item.reason
+                                                                }
+                                                            </p>
+
+                                                        </div>
+
+                                                    )}
+
+
+                                                    {/* AI RECOMMENDATION */}
+
+                                                    {item.recommendation && (
+
+                                                        <div className="ai-recommendation-text">
+
+                                                            <strong>
+                                                                🎯 AI Recommendation
+                                                            </strong>
+
+                                                            <p>
+                                                                {
+                                                                    item.recommendation
+                                                                }
+                                                            </p>
+
+                                                        </div>
+
+                                                    )}
+
+
+                                                    {/* VIEW JOB */}
+
+                                                    <Link
+                                                        to={`/jobs/${job._id}`}
+                                                        className="view-job-btn"
+                                                    >
+                                                        View Job
+                                                        <span>
+                                                            →
+                                                        </span>
+                                                    </Link>
+
+                                                </div>
+
+                                            );
+                                        })}
+
+                                </div>
+
+                            )}
+
+
+                        {/* NO AI RECOMMENDATION */}
+
+                        {!recommendationLoading &&
+                            recommendations.length === 0 && (
+
+                                <div className="no-recommendations">
+
+                                    <span>
+                                        🤖
+                                    </span>
+
+                                    <h3>
+                                        No AI Recommendations Yet
+                                    </h3>
+
+                                    <p>
+                                        Complete your profile
+                                        and add technical
+                                        skills to get
+                                        personalized job
+                                        recommendations.
+                                    </p>
+
+                                    <Link
+                                        to="/profile"
+                                        className="complete-profile-btn"
+                                    >
+                                        Complete Profile →
+                                    </Link>
+
+                                </div>
+
+                            )}
+
+                    </section>
 
                 )}
 
 
                 {/* =====================================
-                    No Jobs
+                    NO JOBS
                 ====================================== */}
 
                 {!error &&
@@ -395,15 +806,15 @@ function Jobs() {
                             {(keyword ||
                                 location) && (
 
-                                <button
-                                    onClick={
-                                        handleClearSearch
-                                    }
-                                >
-                                    Clear Search
-                                </button>
+                                    <button
+                                        onClick={
+                                            handleClearSearch
+                                        }
+                                    >
+                                        Clear Search
+                                    </button>
 
-                            )}
+                                )}
 
                         </div>
 
@@ -411,7 +822,7 @@ function Jobs() {
 
 
                 {/* =====================================
-                    Jobs Grid
+                    NORMAL JOBS GRID
                 ====================================== */}
 
                 {!error &&
@@ -434,7 +845,7 @@ function Jobs() {
                                             key={job._id}
                                         >
 
-                                            {/* Card Top */}
+                                            {/* CARD TOP */}
 
                                             <div className="job-card-top">
 
@@ -456,7 +867,7 @@ function Jobs() {
                                             </div>
 
 
-                                            {/* Content */}
+                                            {/* CONTENT */}
 
                                             <div className="job-content">
 
@@ -465,15 +876,12 @@ function Jobs() {
                                                         "Job Title"}
                                                 </h2>
 
-
                                                 <p className="company-name">
-
                                                     {companyName}
-
                                                 </p>
 
 
-                                                {/* Job Info */}
+                                                {/* JOB INFO */}
 
                                                 <div className="job-info">
 
@@ -498,7 +906,7 @@ function Jobs() {
                                                 </div>
 
 
-                                                {/* Description */}
+                                                {/* DESCRIPTION */}
 
                                                 <p className="job-description">
 
@@ -508,11 +916,11 @@ function Jobs() {
                                                 </p>
 
 
-                                                {/* Skills */}
+                                                {/* SKILLS */}
 
                                                 {job.skills &&
                                                     job.skills.length >
-                                                        0 && (
+                                                    0 && (
 
                                                         <div className="job-skills">
 
@@ -542,11 +950,11 @@ function Jobs() {
                                             </div>
 
 
-                                            {/* Bottom */}
+                                            {/* CARD BOTTOM */}
 
                                             <div className="job-card-bottom">
 
-                                                {/* Salary */}
+                                                {/* SALARY */}
 
                                                 <div className="job-salary">
 
@@ -564,7 +972,7 @@ function Jobs() {
                                                 </div>
 
 
-                                                {/* View Details */}
+                                                {/* VIEW DETAILS */}
 
                                                 <button
                                                     className="view-job-button"
@@ -574,7 +982,6 @@ function Jobs() {
                                                         )
                                                     }
                                                 >
-
                                                     View Details
 
                                                     <span>

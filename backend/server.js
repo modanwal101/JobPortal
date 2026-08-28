@@ -10,28 +10,40 @@ const authRoutes = require("./routes/authRoutes");
 const companyRoutes = require("./routes/companyRoutes");
 const jobRoutes = require("./routes/jobRoutes");
 const applicationRoutes = require("./routes/applicationRoutes");
+const aiRoutes = require("./routes/aiRoutes");
 
 const app = express();
 
+console.log("authRoutes:", typeof authRoutes);
+console.log("companyRoutes:", typeof companyRoutes);
+console.log("jobRoutes:", typeof jobRoutes);
+console.log("applicationRoutes:", typeof applicationRoutes);
+console.log("aiRoutes:", typeof aiRoutes);
+
+
 
 // ========================================
-// Database
+// DATABASE
 // ========================================
 
 connectDB();
 
 
 // ========================================
-// Middleware
+// MIDDLEWARE
 // ========================================
 
 app.use(cors());
 
 app.use(express.json());
 
+app.use(express.urlencoded({
+    extended: true
+}));
+
 
 // ========================================
-// Static Uploads
+// STATIC UPLOADS
 // ========================================
 
 app.use(
@@ -43,7 +55,7 @@ app.use(
 
 
 // ========================================
-// Root
+// ROOT
 // ========================================
 
 app.get("/", (req, res) => {
@@ -56,33 +68,40 @@ app.get("/", (req, res) => {
 });
 
 
-// ========================================
-// Routes
-// ========================================
-
-app.use(
-    "/api/auth",
-    authRoutes
-);
-
-app.use(
-    "/api/companies",
-    companyRoutes
-);
-
-app.use(
-    "/api/jobs",
-    jobRoutes
-);
-
-app.use(
-    "/api/applications",
-    applicationRoutes
-);
 
 
 // ========================================
-// Server
+// ROUTES
+// ========================================
+
+app.use("/api/auth", authRoutes);
+
+app.use("/api/companies", companyRoutes);
+
+app.use("/api/jobs", jobRoutes);
+
+app.use("/api/applications", applicationRoutes);
+
+app.use("/api/ai", aiRoutes);
+
+// ========================================
+// ERROR HANDLER
+// ========================================
+
+app.use((err, req, res, next) => {
+
+    console.error("Server Error:", err);
+
+    res.status(500).json({
+        success: false,
+        message: err.message || "Server error"
+    });
+
+});
+
+
+// ========================================
+// SERVER
 // ========================================
 
 const PORT =

@@ -4,21 +4,49 @@ const router = express.Router();
 
 const {
     registerUser,
-    loginUser
+    loginUser,
+    getProfile,
+    updateProfile
 } = require("../controllers/authController");
 
 const { protect } = require("../middleware/authMiddleware");
 
-router.post("/register", registerUser);
+const upload = require("../middleware/uploadMiddleware");
 
-router.post("/login", loginUser);
+// Register
+router.post(
+    "/register",
+    registerUser
+);
 
-router.get("/profile", protect, (req, res) => {
-    res.json({
-        success: true,
-        message: "Protected profile route",
-        user: req.user
-    });
-});
+// Login
+router.post(
+    "/login",
+    loginUser
+);
+
+// Get logged-in user
+router.get(
+    "/me",
+    protect,
+    getProfile
+);
+
+// Update profile + photo + resume
+router.put(
+    "/profile",
+    protect,
+    upload.fields([
+        {
+            name: "photo",
+            maxCount: 1
+        },
+        {
+            name: "resume",
+            maxCount: 1
+        }
+    ]),
+    updateProfile
+);
 
 module.exports = router;

@@ -2,27 +2,62 @@ const multer = require("multer");
 const path = require("path");
 const fs = require("fs");
 
-// Upload folder
-const uploadDir = path.join(
+// ================================
+// FOLDERS
+// ================================
+
+const profileDir = path.join(
+    __dirname,
+    "..",
+    "uploads",
+    "profiles"
+);
+
+const resumeDir = path.join(
     __dirname,
     "..",
     "uploads",
     "resumes"
 );
 
-// Folder create karo agar nahi hai
-if (!fs.existsSync(uploadDir)) {
-    fs.mkdirSync(uploadDir, {
+// Create folders automatically
+if (!fs.existsSync(profileDir)) {
+    fs.mkdirSync(profileDir, {
         recursive: true
     });
 }
 
-// Storage
+if (!fs.existsSync(resumeDir)) {
+    fs.mkdirSync(resumeDir, {
+        recursive: true
+    });
+}
+
+
+// ================================
+// STORAGE
+// ================================
+
 const storage = multer.diskStorage({
 
     destination: (req, file, cb) => {
-        cb(null, uploadDir);
+
+        if (file.fieldname === "photo") {
+            cb(null, profileDir);
+        }
+
+        else if (file.fieldname === "resume") {
+            cb(null, resumeDir);
+        }
+
+        else {
+            cb(
+                new Error("Invalid upload field"),
+                null
+            );
+        }
     },
+
 
     filename: (req, file, cb) => {
 
@@ -34,29 +69,86 @@ const storage = multer.diskStorage({
 
         cb(null, uniqueName);
     }
+
 });
 
-// File filter
+
+// ================================
+// FILE FILTER
+// ================================
+
 const fileFilter = (req, file, cb) => {
 
-    if (file.mimetype === "application/pdf") {
-        cb(null, true);
-    } else {
-        cb(
-            new Error("Only PDF resumes are allowed"),
+    // Profile Photo
+    if (file.fieldname === "photo") {
+
+        const allowedImages = [
+            "image/jpeg",
+            "image/png",
+            "image/webp"
+        ];
+
+        if (allowedImages.includes(file.mimetype)) {
+            return cb(null, true);
+        }
+
+        return cb(
+            new Error(
+                "Only JPG, PNG and WEBP images are allowed"
+            ),
             false
         );
     }
+
+
+    // Resume
+    if (file.fieldname === "resume") {
+
+        const allowedResume = [
+            "application/pdf",
+            "application/msword",
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        ];
+
+        if (allowedResume.includes(file.mimetype)) {
+            return cb(null, true);
+        }
+
+        return cb(
+            new Error(
+                "Only PDF, DOC and DOCX resumes are allowed"
+            ),
+            false
+        );
+    }
+
+
+    cb(
+        new Error("Invalid file field"),
+        false
+    );
 };
 
-// Multer
+
+// ================================
+// MULTER
+// ================================
+
 const upload = multer({
+
     storage,
+
     fileFilter,
 
     limits: {
         fileSize: 5 * 1024 * 1024
     }
+
 });
+
+
+// ================================
+// EXPORT
+// ================================
 
 module.exports = upload;
